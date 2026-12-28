@@ -82,7 +82,7 @@ python -m unittest discover -s tests
 - [App information and settings](Information.txt)
 - [Social links](my-social-links.txt)
 
-## Contributing
+## ❤ Contributing
 
 Bug reports, thoughtful feature requests, and pull requests are welcome. Please
 include your Windows version, steps to reproduce, and relevant error details.
@@ -104,7 +104,7 @@ Be a part of our [Discord](https://discord.gg/PGxrXy8hUB) community.
 
 Learn about our security measures in the [Security Policy](SECURITY.md).
 
-## License and author
+## ❤ License and author
 
 Copyright (c) 2026 B. Teja Sai Karthik. OptimizerNex is released under the
 [MIT License](LICENSE).
