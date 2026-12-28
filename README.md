@@ -8,14 +8,6 @@
   <strong>Fine-tune Windows CPU power-plan settings from one lightweight desktop app.</strong>
 </p>
 
-<p align="center">
-  <a href="https://github.com/karthikumm/OptimizerNex/releases"><img src="https://img.shields.io/github/v/release/karthikumm/OptimizerNex?display_name=tag&label=release" alt="Latest release"></a>
-  <a href="https://github.com/karthikumm/OptimizerNex/stargazers"><img src="https://img.shields.io/github/stars/karthikumm/OptimizerNex?style=social" alt="GitHub stars"></a>
-  <a href="https://github.com/karthikumm/OptimizerNex/network/members"><img src="https://img.shields.io/github/forks/karthikumm/OptimizerNex?style=social" alt="GitHub forks"></a>
-  <a href="https://github.com/karthikumm/OptimizerNex/watchers"><img src="https://img.shields.io/github/watchers/karthikumm/OptimizerNex?style=social" alt="GitHub watchers"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/karthikumm/OptimizerNex" alt="MIT license"></a>
-</p>
-
 OptimizerNex helps you view and adjust CPU-related settings in Windows power
 plans. It includes live CPU information, separate AC and battery controls, and
 optional startup-to-tray behavior.
