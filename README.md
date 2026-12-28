@@ -33,7 +33,7 @@ download the Windows executable. It does not require a separate installer.
 
 ## 🖼️ Screenshots
 
-Screenshots will be added here when they are available.
+View OptimizerNex in action in the [screenshots gallery](images.md).
 
 ## Quick start
 
