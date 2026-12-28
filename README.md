@@ -12,7 +12,7 @@ OptimizerNex helps you view and adjust CPU-related settings in Windows power
 plans. It includes live CPU information, separate AC and battery controls, and
 optional startup-to-tray behavior.
 
-## Features
+## 🏗️ Key Features:
 
 - View Windows power plans and OptimizerNex profiles; create the app's High
   Performance, Low, and Balanced profiles when they are missing.
