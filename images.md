@@ -6,6 +6,12 @@
 
 The main window shows power-profile controls alongside live CPU status.
 
+## High Performance Settings
+
+![OptimizerNex High Performance profile settings](screenshots/high-performance-settings.png)
+
+The High Performance profile view shows AC/DC CPU settings and live system status.
+
 ## Power profiles
 
 ![OptimizerNex power-profile menu showing available Windows and app profiles](screenshots/optimizer-nex-power-profiles.png)
