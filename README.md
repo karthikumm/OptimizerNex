@@ -25,11 +25,15 @@ optional startup-to-tray behavior.
   in Windows Power Options.
 - Keep the app in the system tray and optionally start it after Windows sign-in.
 
-## Download
+## ⬇️ Downloads
 
-Get the latest Windows executable from
-[GitHub Releases](https://github.com/karthikumm/OptimizerNex/releases). The
-standalone executable does not require a separate installer.
+Find the latest OptimizerNex release on the
+[Releases page](https://github.com/karthikumm/OptimizerNex/releases) and
+download the Windows executable. It does not require a separate installer.
+
+## 🖼️ Screenshots
+
+Screenshots will be added here when they are available.
 
 ## Quick start
 
