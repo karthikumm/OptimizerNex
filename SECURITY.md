@@ -7,12 +7,12 @@ should update to the latest release when one is available.
 
 ## Reporting a vulnerability
 
-Please report suspected vulnerabilities privately through GitHub's **Report a
-vulnerability** feature on this repository's Security tab. Do not open a
-public issue or include exploit details in a public discussion.
+If GitHub's **Report a vulnerability** feature is available on this
+repository's Security tab, use it to report suspected vulnerabilities
+privately. If not, contact the maintainer through
+[GitHub](https://github.com/karthikumm) and ask for a private channel. Do not
+open a public issue or include exploit details in a public discussion.
 
-If private vulnerability reporting is unavailable, contact the maintainer
-through [GitHub](https://github.com/karthikumm) and ask for a private channel.
 Please include the affected version, a clear description, and steps to
 reproduce. Avoid sending personal data or secrets.
 
