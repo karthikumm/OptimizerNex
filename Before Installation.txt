@@ -1,0 +1,48 @@
+OptimizerNex - Before You Start
+================================
+
+Author: B. Teja Sai Karthik
+
+Installation type
+-----------------
+OptimizerNex is distributed as a standalone Windows executable; there is no
+separate setup wizard. Keep the executable in a permanent folder, for example:
+
+  D:\OptimizerNex\OptimizerNex.exe
+
+Do not move or rename the executable after enabling startup. Windows Task
+Scheduler uses its current path to launch the app at sign-in. If you move it,
+run it as Administrator from the new location to refresh the startup task.
+
+First launch
+------------
+1. Close any older OptimizerNex copies from the system tray.
+2. Right-click OptimizerNex.exe and select "Run as administrator".
+3. Approve the Windows User Account Control prompt.
+4. The app registers a Windows logon task and opens. You can then change
+   power-plan settings as needed.
+
+The startup task launches the app minimized to the system tray 15 seconds
+after you sign in to Windows. It is configured to run on battery as well.
+This starts after your Windows user signs in; it does not start before sign-in.
+
+Permissions and power settings
+------------------------------
+Administrator permission is used for Windows power-plan and registry changes
+and for registering the startup task. Review the selected plan and its AC/DC
+values before clicking Apply. Windows applies core parking according to its
+own scheduler; a percentage is a policy setting, not a guarantee that a
+specific core parks immediately.
+
+Windows saves power-plan settings independently of OptimizerNex. If you want
+to restore previous values later, note them before applying changes or select
+another power plan.
+
+After setup
+-----------
+- Closing the app window, Cancel, and OK hide it in the tray; they do not quit
+  the background app. Use Exit from the tray icon menu to quit.
+- To disable automatic launch, open Task Scheduler and disable or delete the
+  task named "OptimizerNex".
+- If the app or its folder is moved, run the app as Administrator again so
+  the startup task can be updated to the new executable path.

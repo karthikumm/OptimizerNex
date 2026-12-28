@@ -1,0 +1,90 @@
+OptimizerNex - App Information
+==============================
+
+Author: B. Teja Sai Karthik
+
+What OptimizerNex does
+----------------------
+OptimizerNex is a Windows utility for viewing and changing CPU-related
+settings in Windows power plans. It also shows live CPU information.
+
+Power profiles
+--------------
+The profile menu lists Windows power plans and OptimizerNex profiles.
+Selecting a profile loads its settings for editing. "Make active" switches
+Windows to that plan. "Apply" saves the settings for the selected plan; it
+does not switch to a different plan unless that plan is already active.
+
+OptimizerNex can create these profiles if they are missing:
+- OptimizerNex High Performance
+- OptimizerNex Low
+- OptimizerNex Balanced
+
+CPU settings
+------------
+AC means the computer is plugged into power. DC means it is running on
+battery.
+
+Parking AC / Parking DC:
+Controls the Windows core-parking policy separately for AC and battery.
+The app's percentage is the percentage of cores allowed to park:
+  0%   = keep all cores unparked by the policy
+  100% = allow all cores to park when Windows decides they are idle
+Windows stores the inverse "minimum unparked cores" value. Actual parking
+timing is controlled by Windows and is not guaranteed by the percentage.
+When Parking is Disabled, the app sets the Windows parking policy to keep
+all cores unparked.
+
+Freq Scaling AC / Freq Scaling DC:
+Sets the Windows minimum processor state from 0 to 100 for AC and battery.
+The percentage is written directly to the selected plan. When Frequency
+Scaling is Disabled, the app sets the minimum processor state to 100%.
+
+Other options
+-------------
+Dynamic Boost enabled:
+Enables or disables Windows processor performance boost mode for the selected
+plan. This is separate from Parking and Frequency Scaling.
+
+Show power plan change notifications:
+When enabled, the app checks for active-plan changes and displays a Windows
+notification.
+
+Show park settings in Windows Power Options:
+Shows or hides the core-parking control in Windows Power Options. This changes
+visibility, not the core-parking percentage.
+
+Live status
+-----------
+The status panel shows the active power plan, current CPU frequency, processor
+name, and physical core count. The CPU graph shows usage for logical CPUs; it
+does not report how many cores are actually parked.
+
+Buttons and system tray
+-----------------------
+Apply saves the selected plan's settings and keeps the app window open.
+OK applies the settings and hides the app to the system tray.
+Cancel and the window close button hide the app to the tray without quitting.
+Use Open in the tray menu to show the window again. Use Exit to quit.
+Power Options opens the Windows Power Options control panel.
+Remove deletes the selected OptimizerNex profile from Windows after
+confirmation. It does not remove ordinary Windows power plans.
+
+Start with Windows
+------------------
+The app registers a Windows Scheduled Task for the current user's sign-in.
+The task starts OptimizerNex minimized to the tray 15 seconds after sign-in,
+allows it to run on battery, and does not impose a run-time limit. Windows
+power plans and their saved settings are managed by Windows and persist
+separately from the app.
+
+Run the app as Administrator when first setting up or repairing startup
+registration. Windows may show a User Account Control prompt. Startup happens
+after the user signs in; this is not the same as starting before sign-in.
+
+Windows components
+------------------
+OptimizerNex uses Windows powercfg to read and update power plans, Task
+Scheduler to start at sign-in, and a Windows registry setting to control
+whether the core-parking option is visible. Administrator permission may be
+required for some operations. The app uses psutil for live CPU monitoring.
