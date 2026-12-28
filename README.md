@@ -1,7 +1,10 @@
-# OptimizerNex
+
 
 <p align="center">
-  <img src="logo.png" alt="OptimizerNex logo" width="160">
+  <img width="1672" height="941" alt="OptimizerNex Windows Optimization Banner" src="https://github.com/user-attachments/assets/2081e251-266f-4774-8952-6045c1c86948" />
+
+
+
 </p>
 
 <p align="center">
