@@ -80,7 +80,6 @@ python -m unittest discover -s tests
 
 - [Before you start](Before%20Installation.txt)
 - [App information and settings](Information.txt)
-- [Security policy](SECURITY.md)
 - [Social links](my-social-links.txt)
 
 ## Contributing
@@ -100,6 +99,10 @@ are optional ways to support the project; they do not imply endorsement.
 ## 🌐 Join our Community
 
 Be a part of our [Discord](https://discord.gg/PGxrXy8hUB) community.
+
+## 🛡️ Security Policy
+
+Learn about our security measures in the [Security Policy](SECURITY.md).
 
 ## License and author
 
