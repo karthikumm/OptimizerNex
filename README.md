@@ -8,9 +8,16 @@
   <strong>Fine-tune Windows CPU power-plan settings from one lightweight desktop app.</strong>
 </p>
 
-OptimizerNex helps you view and adjust CPU-related settings in Windows power
-plans. It includes live CPU information, separate AC and battery controls, and
-optional startup-to-tray behavior.
+## ℹ️ Windows CPU Power-Plan Configuration Utility
+
+OptimizerNex is a Windows desktop utility for tuning how power plans manage
+your CPU. Configure core parking, minimum processor state, and processor boost
+mode separately for AC power and battery. Browse Windows and OptimizerNex
+profiles, then view live CPU status as you adjust settings.
+
+These controls change Windows power policies; they do not guarantee a
+particular CPU frequency, immediate core parking, or a performance increase.
+Actual behavior depends on your hardware, workload, and Windows.
 
 ## 🏗️ Key Features:
 
