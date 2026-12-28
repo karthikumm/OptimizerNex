@@ -27,9 +27,17 @@ optional startup-to-tray behavior.
 
 ## ⬇️ Downloads
 
-Find the latest OptimizerNex release on the
-[Releases page](https://github.com/karthikumm/OptimizerNex/releases) and
-download the Windows executable. It does not require a separate installer.
+<p align="center">
+  <a href="https://github.com/karthikumm/OptimizerNex/releases/latest/download/OptimizerNex.Installer.exe"><img src="download-button.png" alt="Download OptimizerNex Installer"></a>
+</p>
+
+The standalone [`OptimizerNex.exe`](https://github.com/karthikumm/OptimizerNex/releases/latest/download/OptimizerNex.exe)
+is also available on the [Releases page](https://github.com/karthikumm/OptimizerNex/releases).
+
+**Security note:** `OptimizerNex.Installer.exe` is not digitally signed. Verify
+its SHA-256 checksum before running it:
+
+`8449202CE8185005958CF3D557B397FC14340554BCB6FD2A5D249872B43FE8F4`
 
 ## 🖼️ Screenshots
 
@@ -37,7 +45,8 @@ View OptimizerNex in action in the [screenshots gallery](images.md).
 
 ## Quick start
 
-1. Download `OptimizerNex.exe` from the latest release.
+1. Download the installer or standalone `OptimizerNex.exe` from the latest
+   release.
 2. Run it as Administrator when setting up or repairing startup registration
    or when Windows requests elevated permission for a setting.
 3. Select a power plan and adjust its AC and battery settings.
