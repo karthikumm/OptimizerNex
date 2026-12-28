@@ -301,7 +301,7 @@ class OptimizerFeatureTests(unittest.TestCase):
         find = lambda name: root.find(f".//task:{name}", namespace).text
         self.assertEqual(find("UserId"), "COMPUTER\\tejak")
         self.assertEqual(find("LogonType"), "InteractiveToken")
-        self.assertEqual(find("RunLevel"), "HighestAvailable")
+        self.assertEqual(find("RunLevel"), "LeastPrivilege")
         self.assertEqual(find("Delay"), "PT15S")
         self.assertEqual(find("DisallowStartIfOnBatteries"), "false")
         self.assertEqual(find("StopIfGoingOnBatteries"), "false")

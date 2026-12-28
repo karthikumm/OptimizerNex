@@ -17,14 +17,14 @@ run it as Administrator from the new location to refresh the startup task.
 First launch
 ------------
 1. Close any older OptimizerNex copies from the system tray.
-2. Right-click OptimizerNex.exe and select "Run as administrator".
-3. Approve the Windows User Account Control prompt.
-4. The app registers a Windows logon task and opens. You can then change
-   power-plan settings as needed.
+2. Run OptimizerNex.exe.
+3. Enable "Start OptimizerNex at sign-in" only if you want automatic startup.
+4. You can change power-plan settings as needed.
 
-The startup task launches the app minimized to the system tray 15 seconds
-after you sign in to Windows. It is configured to run on battery as well.
-This starts after your Windows user signs in; it does not start before sign-in.
+Startup registration is opt-in and creates a least-privilege task that starts
+the app minimized to the system tray 15 seconds after sign-in. It is configured
+to run on battery as well. This starts after your Windows user signs in; it
+does not start before sign-in.
 
 Permissions and power settings
 ------------------------------

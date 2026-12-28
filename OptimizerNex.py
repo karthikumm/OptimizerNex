@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import webbrowser
+import winreg
 import tkinter as tk
 from tkinter import ttk, messagebox
 import xml.etree.ElementTree as ET
@@ -102,7 +103,7 @@ def startup_task_xml():
         f"{domain}\\{username}"
     )
     ET.SubElement(principal, task_tag("LogonType")).text = "InteractiveToken"
-    ET.SubElement(principal, task_tag("RunLevel")).text = "HighestAvailable"
+    ET.SubElement(principal, task_tag("RunLevel")).text = "LeastPrivilege"
 
     settings = ET.SubElement(root, task_tag("Settings"))
     ET.SubElement(
@@ -158,6 +159,34 @@ def register_startup_task():
     if result.returncode != 0:
         detail = (result.stderr or result.stdout).strip()
         raise RuntimeError(detail or "Could not register OptimizerNex at startup.")
+
+
+def startup_task_exists():
+    result = subprocess.run(
+        ["schtasks.exe", "/Query", "/TN", STARTUP_TASK_NAME],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=subprocess.CREATE_NO_WINDOW,
+        check=False,
+    )
+    return result.returncode == 0
+
+
+def unregister_startup_task():
+    result = subprocess.run(
+        ["schtasks.exe", "/Delete", "/TN", STARTUP_TASK_NAME, "/F"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=subprocess.CREATE_NO_WINDOW,
+        check=False,
+    )
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout).strip()
+        raise RuntimeError(detail or "Could not disable startup.")
 
 
 def enable_dpi_awareness():
@@ -463,6 +492,7 @@ class OptimizerNex(tk.Tk):
         self.dynamic_boost_var = tk.BooleanVar(value=True)
         self.notifications_var = tk.BooleanVar(value=True)
         self.show_park_var = tk.BooleanVar(value=True)
+        self.startup_var = tk.BooleanVar(value=startup_task_exists())
         self._boost_saved = {}
         self._notification_active_guid = None
         self.profile_info_label = None
@@ -506,10 +536,6 @@ class OptimizerNex(tk.Tk):
         self.after_idle(self._adapt_layout)
         self.after(100, self._set_windows_icon)
         self.after(500, self._set_windows_icon)
-        try:
-            register_startup_task()
-        except (OSError, RuntimeError) as error:
-            messagebox.showerror("OptimizerNex", str(error))
 
     def _start_tray_icon(self):
         if self.tray_icon is not None:
@@ -1067,6 +1093,8 @@ class OptimizerNex(tk.Tk):
              self._toggle_notifications),
             ("Show park settings in Windows Power Options", self.show_park_var,
              self._toggle_park_settings),
+            ("Start OptimizerNex at sign-in", self.startup_var,
+             self._toggle_startup),
         )
         for text, variable, command in checkbox_options:
             checkbox = tk.Checkbutton(
@@ -1414,35 +1442,29 @@ class OptimizerNex(tk.Tk):
 
     def _show_notification(self, message):
         try:
-            script = (
-                "Add-Type -AssemblyName System.Windows.Forms; "
-                "$n=New-Object System.Windows.Forms.NotifyIcon; "
-                "$n.Icon=[System.Drawing.Icon]::ExtractAssociatedIcon("
-                "$env:OPTIMIZERX_EXE); "
-                "$n.Visible=$true; "
-                "$n.BalloonTipTitle='OptimizerNex'; "
-                "$n.BalloonTipText=$env:OPTIMIZERX_MESSAGE; "
-                "$n.BalloonTipIcon='Info'; "
-                "$n.ShowBalloonTip(4000); "
-                "Start-Sleep -Milliseconds 4500; $n.Dispose()"
-            )
-            environment = os.environ.copy()
-            environment["OPTIMIZERX_EXE"] = sys.executable
-            environment["OPTIMIZERX_MESSAGE"] = message
-            subprocess.Popen(
-                [
-                    "powershell.exe",
-                    "-NoProfile",
-                    "-NonInteractive",
-                    "-WindowStyle",
-                    "Hidden",
-                    "-Command",
-                    script,
-                ],
-                env=environment,
-                creationflags=subprocess.CREATE_NO_WINDOW,
-            )
-        except OSError as error:
+            if self.tray_icon is not None:
+                notify = getattr(self.tray_icon, "notify", None)
+                if notify is not None:
+                    notify(message, "OptimizerNex")
+        except (AttributeError, OSError, RuntimeError) as error:
+            messagebox.showerror("OptimizerNex", str(error))
+
+    def _toggle_startup(self):
+        try:
+            if self.startup_var.get():
+                register_startup_task()
+                messagebox.showinfo(
+                    "OptimizerNex",
+                    "OptimizerNex will start at Windows sign-in.",
+                )
+            else:
+                unregister_startup_task()
+                messagebox.showinfo(
+                    "OptimizerNex",
+                    "Startup at Windows sign-in was disabled.",
+                )
+        except (OSError, RuntimeError) as error:
+            self.startup_var.set(startup_task_exists())
             messagebox.showerror("OptimizerNex", str(error))
 
     def _toggle_park_settings(self):
@@ -1618,23 +1640,12 @@ class OptimizerNex(tk.Tk):
     def _update_processor_label(self):
         processor_name = platform.processor().strip()
         try:
-            result = subprocess.run(
-                [
-                    "powershell.exe",
-                    "-NoProfile",
-                    "-NonInteractive",
-                    "-Command",
-                    "(Get-CimInstance Win32_Processor).Name",
-                ],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                check=False,
-            )
-            if result.returncode == 0 and result.stdout.strip():
-                processor_name = result.stdout.strip().splitlines()[0]
-        except OSError:
+            with winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE,
+                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+            ) as key:
+                processor_name = winreg.QueryValueEx(key, "ProcessorNameString")[0]
+        except (OSError, TypeError):
             pass
         try:
             output = run_powercfg("/q")

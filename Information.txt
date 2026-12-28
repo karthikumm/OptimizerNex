@@ -72,15 +72,15 @@ confirmation. It does not remove ordinary Windows power plans.
 
 Start with Windows
 ------------------
-The app registers a Windows Scheduled Task for the current user's sign-in.
-The task starts OptimizerNex minimized to the tray 15 seconds after sign-in,
-allows it to run on battery, and does not impose a run-time limit. Windows
-power plans and their saved settings are managed by Windows and persist
-separately from the app.
+Startup registration is opt-in. Enable "Start OptimizerNex at sign-in" in the
+app to create a least-privilege Windows Scheduled Task for the current user's
+sign-in. The task starts OptimizerNex minimized to the tray 15 seconds after
+sign-in, allows it to run on battery, and does not impose a run-time limit.
+Disable the option to remove the task. Windows power plans and their saved
+settings are managed by Windows and persist separately from the app.
 
-Run the app as Administrator when first setting up or repairing startup
-registration. Windows may show a User Account Control prompt. Startup happens
-after the user signs in; this is not the same as starting before sign-in.
+Startup happens after the user signs in; this is not the same as starting
+before sign-in.
 
 Windows components
 ------------------

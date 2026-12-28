@@ -62,9 +62,11 @@ View OptimizerNex in action in the [screenshots gallery](images.md).
 3. Select a power plan and adjust its AC and battery settings.
 4. Click **Apply** to save. **OK** applies and hides the app to the tray.
 
-The app can register a Windows Scheduled Task to start minimized to the tray
-15 seconds after your user signs in. It allows running on battery. To disable
-automatic launch, disable or remove the `OptimizerNex` task in Task Scheduler.
+Startup registration is opt-in. Enable **Start OptimizerNex at sign-in** to
+create a least-privilege Windows Scheduled Task that starts minimized to the
+tray 15 seconds after your user signs in. It allows running on battery. Disable
+the option or remove the `OptimizerNex` task in Task Scheduler to stop automatic
+launch.
 
 ## What the percentages mean
 
