@@ -97,6 +97,10 @@ If OptimizerNex is useful to you, consider starring the repository, sharing it
 with someone who may benefit, or contributing an improvement. Stars and forks
 are optional ways to support the project; they do not imply endorsement.
 
+## 🌐 Join our Community
+
+Be a part of our [Discord](https://discord.gg/PGxrXy8hUB) community.
+
 ## License and author
 
 Copyright (c) 2026 B. Teja Sai Karthik. OptimizerNex is released under the
