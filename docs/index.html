@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1020">
+
+    <meta name="google-site-verification" content="lEdIufdKXymogRziOHmliOQ0D7xCKQc-a6aPxspFnu0" />
+
+    <title>OptimizerNex - Windows Power Plan Control</title>
+    <meta name="description" content="OptimizerNex helps you configure Windows power plans, CPU core parking, minimum processor state and processor boost settings.">
+    <meta name="author" content="B. Teja Sai Karthik">
+    <meta name="robots" content="index, follow">
+
+    <link rel="canonical" href="https://karthikumm.github.io/OptimizerNex/">
+    <meta property="og:title" content="OptimizerNex - Windows Power Plan Control">
+    <meta property="og:description" content="Tune Windows power-plan settings with a lightweight desktop utility.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://karthikumm.github.io/OptimizerNex/">
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --page: #0b1020;
+            --panel: #111a2d;
+            --panel-raised: #17243a;
+            --line: rgba(170, 190, 225, 0.15);
+            --text: #f3f6fc;
+            --muted: #a7b3c9;
+            --accent: #73e0c1;
+            --accent-strong: #a2f5dc;
+            --violet: #a995ff;
+            --content-width: 1160px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 75% 4%, rgba(80, 90, 180, 0.17), transparent 34rem),
+                var(--page);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            line-height: 1.65;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        a:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 4px;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -60px;
+            left: 16px;
+            z-index: 5;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #071411;
+            font-weight: 700;
+        }
+
+        .skip-link:focus {
+            top: 12px;
+        }
+
+        .wrap {
+            width: min(var(--content-width), calc(100% - 48px));
+            margin-inline: auto;
+        }
+
+        .site-header {
+            border-bottom: 1px solid var(--line);
+        }
+
+        .nav {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border: 1px solid rgba(115, 224, 193, 0.4);
+            border-radius: 12px;
+            background: rgba(115, 224, 193, 0.1);
+            color: var(--accent);
+            letter-spacing: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            font-size: 14px;
+            text-decoration: none;
+            transition: color 160ms ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+        }
+
+        .nav-links .nav-cta {
+            padding: 9px 15px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            color: var(--text);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+            align-items: center;
+            gap: clamp(40px, 7vw, 88px);
+            padding-block: clamp(76px, 11vw, 132px);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 20px;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        .eyebrow::before {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 14px rgba(115, 224, 193, 0.8);
+            content: "";
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            max-width: 680px;
+            margin-bottom: 22px;
+            font-size: clamp(42px, 6vw, 72px);
+            line-height: 1.06;
+            letter-spacing: -0.055em;
+        }
+
+        h1 span {
+            color: var(--accent);
+        }
+
+        .hero-copy {
+            max-width: 590px;
+            margin-bottom: 30px;
+            color: var(--muted);
+            font-size: clamp(16px, 1.8vw, 18px);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 18px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #071411;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform 160ms ease, background 160ms ease;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            background: var(--accent-strong);
+        }
+
+        .button-secondary {
+            border-color: var(--line);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+        }
+
+        .button-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .hero-note {
+            margin: 18px 0 0;
+            color: #8190aa;
+            font-size: 12px;
+        }
+
+        .preview {
+            position: relative;
+            padding: 22px;
+            border: 1px solid rgba(169, 149, 255, 0.22);
+            border-radius: 20px;
+            background:
+                linear-gradient(145deg, rgba(169, 149, 255, 0.1), transparent 48%),
+                rgba(17, 26, 45, 0.88);
+            box-shadow: 0 28px 90px rgba(0, 0, 0, 0.3);
+        }
+
+        .preview::before {
+            position: absolute;
+            z-index: -1;
+            inset: 14% -8% -10% 12%;
+            border-radius: 50%;
+            background: rgba(91, 214, 188, 0.11);
+            content: "";
+            filter: blur(40px);
+        }
+
+        .preview-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .preview-title {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+        }
+
+        .preview-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .preview-status::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            content: "";
+        }
+
+        .preview-panel {
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(7, 12, 24, 0.62);
+        }
+
+        .preview-panel h2 {
+            margin-bottom: 4px;
+            font-size: 17px;
+            letter-spacing: -0.02em;
+        }
+
+        .preview-subtitle {
+            margin-bottom: 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .meter {
+            margin-top: 17px;
+        }
+
+        .meter-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+            color: #dce4f2;
+            font-size: 12px;
+        }
+
+        .meter-label span:last-child {
+            color: var(--muted);
+        }
+
+        .meter-track {
+            height: 7px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #25324a;
+        }
+
+        .meter-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--accent), var(--violet));
+        }
+
+        .meter-fill-core {
+            width: 72%;
+        }
+
+        .meter-fill-state {
+            width: 44%;
+        }
+
+        .preview-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .preview-chip {
+            padding: 13px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .preview-chip small,
+        .preview-chip strong {
+            display: block;
+        }
+
+        .preview-chip small {
+            margin-bottom: 4px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .preview-chip strong {
+            font-size: 13px;
+        }
+
+        .preview-caption {
+            margin: 13px 0 0;
+            color: #8492a8;
+            font-size: 10px;
+            text-align: right;
+        }
+
+        .section {
+            padding-block: 82px;
+            border-top: 1px solid var(--line);
+        }
+
+        .section-heading {
+            max-width: 620px;
+            margin-bottom: 34px;
+        }
+
+        .section-heading h2 {
+            margin-bottom: 12px;
+            font-size: clamp(30px, 4vw, 42px);
+            line-height: 1.15;
+            letter-spacing: -0.04em;
+        }
+
+        .section-heading p {
+            margin-bottom: 0;
+            color: var(--muted);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .feature {
+            min-height: 190px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), transparent 70%);
+        }
+
+        .feature-icon {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            margin-bottom: 18px;
+            place-items: center;
+            border: 1px solid rgba(115, 224, 193, 0.25);
+            border-radius: 10px;
+            background: rgba(115, 224, 193, 0.08);
+            color: var(--accent);
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .feature h3 {
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .feature p {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 50px;
+            align-items: start;
+        }
+
+        .details h2 {
+            margin-bottom: 10px;
+            font-size: clamp(28px, 3.5vw, 38px);
+            line-height: 1.16;
+            letter-spacing: -0.04em;
+        }
+
+        .details-intro {
+            color: var(--muted);
+        }
+
+        .detail-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .detail {
+            display: grid;
+            grid-template-columns: 28px 1fr;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .detail-mark {
+            color: var(--accent);
+            font-weight: 800;
+        }
+
+        .detail p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .detail strong {
+            color: var(--text);
+        }
+
+        .download-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: clamp(24px, 5vw, 42px);
+            border: 1px solid rgba(115, 224, 193, 0.24);
+            border-radius: 18px;
+            background:
+                radial-gradient(ellipse at 90% 50%, rgba(115, 224, 193, 0.1), transparent 40%),
+                var(--panel);
+        }
+
+        .download-card h2 {
+            margin-bottom: 8px;
+            font-size: clamp(24px, 3vw, 34px);
+            letter-spacing: -0.035em;
+        }
+
+        .download-card p {
+            max-width: 550px;
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .site-footer {
+            padding-block: 26px;
+            border-top: 1px solid var(--line);
+            color: #8794aa;
+            font-size: 12px;
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .footer-inner p {
+            margin: 0;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 18px;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 850px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 48px;
+                padding-block: 76px;
+            }
+
+            .preview {
+                width: min(100%, 560px);
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+                gap: 26px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .wrap {
+                width: min(var(--content-width), calc(100% - 32px));
+            }
+
+            .nav {
+                min-height: 68px;
+            }
+
+            .brand {
+                font-size: 12px;
+            }
+
+            .brand-mark {
+                width: 34px;
+                height: 34px;
+            }
+
+            .nav-links {
+                gap: 14px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .nav-links a:nth-child(2) {
+                display: none;
+            }
+
+            .nav-links .nav-cta {
+                padding: 8px 10px;
+            }
+
+            .hero {
+                padding-block: 62px;
+            }
+
+            h1 {
+                font-size: clamp(40px, 12vw, 58px);
+            }
+
+            .preview {
+                padding: 15px;
+            }
+
+            .preview-panel {
+                padding: 14px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .feature {
+                min-height: auto;
+            }
+
+            .section {
+                padding-block: 62px;
+            }
+
+            .download-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap nav">
+            <a class="brand" href="#top" aria-label="OptimizerNex home">
+                <span class="brand-mark" aria-hidden="true">ON</span>
+                <span>OPTIMIZERNEX</span>
+            </a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="#features">Features</a>
+                <a href="#about">About</a>
+                <a class="nav-cta" href="https://github.com/karthikumm/OptimizerNex">View on GitHub</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="wrap hero" id="top">
+            <div>
+                <p class="eyebrow">Windows power-plan control</p>
+                <h1>More control over <span>how Windows runs.</span></h1>
+                <p class="hero-copy">
+                    OptimizerNex is a lightweight Windows utility for tuning CPU
+                    power-plan settings. Configure core parking, minimum processor
+                    state and processor boost mode from one place.
+                </p>
+                <div class="actions">
+                    <a class="button" href="https://apps.microsoft.com/detail/9P02HLDRFJKT">
+                        Get it from Microsoft Store
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                    <a class="button button-secondary" href="https://github.com/karthikumm/OptimizerNex/releases">
+                        Explore releases
+                    </a>
+                </div>
+                <p class="hero-note">
+                    Windows controls actual power behavior; results depend on hardware,
+                    workload and system configuration.
+                </p>
+            </div>
+
+            <div class="preview" aria-label="Illustrative OptimizerNex interface preview">
+                <div class="preview-top">
+                    <p class="preview-title">POWER PLAN CONTROLS</p>
+                    <span class="preview-status">Windows settings</span>
+                </div>
+                <div class="preview-panel">
+                    <h2>Fine-tune your plan</h2>
+                    <p class="preview-subtitle">A clearer view of key processor settings.</p>
+                    <div class="meter">
+                        <div class="meter-label"><span>Core parking</span><span>Adjustable</span></div>
+                        <div class="meter-track"><div class="meter-fill meter-fill-core"></div></div>
+                    </div>
+                    <div class="meter">
+                        <div class="meter-label"><span>Minimum processor state</span><span>AC / battery</span></div>
+                        <div class="meter-track"><div class="meter-fill meter-fill-state"></div></div>
+                    </div>
+                    <div class="preview-bottom">
+                        <div class="preview-chip">
+                            <small>POWER PLANS</small>
+                            <strong>Browse and manage</strong>
+                        </div>
+                        <div class="preview-chip">
+                            <small>PROCESSOR BOOST</small>
+                            <strong>Configure mode</strong>
+                        </div>
+                    </div>
+                </div>
+                <p class="preview-caption">Illustrative feature preview</p>
+            </div>
+        </section>
+
+        <section class="section" id="features">
+            <div class="wrap">
+                <div class="section-heading">
+                    <p class="eyebrow">Built for Windows</p>
+                    <h2>Power settings, made easier to manage.</h2>
+                    <p>
+                        Find the controls you need for your power plans, without
+                        implying guaranteed performance changes.
+                    </p>
+                </div>
+                <div class="feature-grid">
+                    <article class="feature">
+                        <span class="feature-icon" aria-hidden="true">01</span>
+                        <h3>Core parking</h3>
+                        <p>Configure processor core parking separately for AC power and battery.</p>
+                    </article>
+                    <article class="feature">
+                        <span class="feature-icon" aria-hidden="true">02</span>
+                        <h3>Processor state</h3>
+                        <p>Adjust minimum processor state for each power condition.</p>
+                    </article>
+                    <article class="feature">
+                        <span class="feature-icon" aria-hidden="true">03</span>
+                        <h3>Boost mode</h3>
+                        <p>Toggle Windows processor performance boost mode for the selected plan.</p>
+                    </article>
+                    <article class="feature">
+                        <span class="feature-icon" aria-hidden="true">04</span>
+                        <h3>Power plans</h3>
+                        <p>Browse plans and create High Performance, Low and Balanced profiles when missing.</p>
+                    </article>
+                    <article class="feature">
+                        <span class="feature-icon" aria-hidden="true">05</span>
+                        <h3>Live CPU status</h3>
+                        <p>View the active plan, CPU frequency, processor name, core count and usage.</p>
+                    </article>
+                    <article class="feature">
+                        <span class="feature-icon" aria-hidden="true">06</span>
+                        <h3>Tray and startup</h3>
+                        <p>Keep the app in the system tray and optionally start it after Windows sign-in.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="about">
+            <div class="wrap details">
+                <div>
+                    <p class="eyebrow">Know what changes</p>
+                    <h2>Windows stays in control.</h2>
+                    <p class="details-intro">
+                        OptimizerNex changes Windows power policies. Hardware,
+                        workload and Windows configuration determine the result.
+                    </p>
+                </div>
+                <div class="detail-list">
+                    <div class="detail">
+                        <span class="detail-mark" aria-hidden="true">+</span>
+                        <p><strong>Parking</strong> sets how many cores Windows is allowed to park; Windows decides when idle cores actually park.</p>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-mark" aria-hidden="true">+</span>
+                        <p><strong>Frequency scaling</strong> adjusts the minimum processor state. It is not a fixed CPU frequency.</p>
+                    </div>
+                    <div class="detail">
+                        <span class="detail-mark" aria-hidden="true">+</span>
+                        <p><strong>Dynamic boost</strong> controls processor performance boost mode separately from those percentages.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="download">
+            <div class="wrap">
+                <div class="download-card">
+                    <div>
+                        <p class="eyebrow">OptimizerNex for Windows</p>
+                        <h2>Get started with your power plans.</h2>
+                        <p>
+                            Get OptimizerNex from the Microsoft Store, or browse
+                            the project releases and source on GitHub.
+                        </p>
+                    </div>
+                    <div class="actions">
+                        <a class="button" href="https://apps.microsoft.com/detail/9P02HLDRFJKT">
+                            Open Microsoft Store
+                        </a>
+                        <a class="button button-secondary" href="https://github.com/karthikumm/OptimizerNex/releases">
+                            GitHub releases
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <p>Copyright &copy; 2026 B. Teja Sai Karthik. OptimizerNex is open source.</p>
+            <div class="footer-links">
+                <a href="https://github.com/karthikumm/OptimizerNex">Repository</a>
+                <a href="https://github.com/karthikumm/OptimizerNex/blob/main/SECURITY.md">Security</a>
+                <a href="https://github.com/karthikumm/OptimizerNex/blob/main/LICENSE">MIT License</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
