@@ -1,12 +1,18 @@
 const progressBar = document.getElementById("scroll-progress-bar");
-const rippleLayer = document.getElementById("scroll-ripple-layer");
+const waterCanvas = document.getElementById("water-background");
+const waterContext = waterCanvas?.getContext("2d", { alpha: true });
+const waterTexture = document.createElement("canvas");
+const waterTextureContext = waterTexture.getContext("2d", { alpha: true });
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let progressFrame = 0;
-let lastScrollY = window.scrollY;
-let lastRippleTime = -Infinity;
-let scrollDistanceSinceRipple = 0;
-let lastScrollDirection = 0;
-let rippleTone = 0;
+let waterWidth = 0;
+let waterHeight = 0;
+let waterScale = 1;
+let waterFrame = 0;
+let lastWaterFrame = 0;
+let textureWidth = 0;
+let textureHeight = 0;
+let waterPixels;
 
 function updateScrollProgress() {
     if (!progressBar) {
@@ -19,56 +25,75 @@ function updateScrollProgress() {
     progressFrame = 0;
 }
 
-function addScrollRipple() {
-    const currentScrollY = window.scrollY;
-    const direction = currentScrollY - lastScrollY;
-    lastScrollY = currentScrollY;
-
-    if (!rippleLayer || reduceMotion || direction === 0) {
+function drawWaterSurface(time) {
+    if (!waterCanvas || !waterContext || !waterTextureContext || !waterPixels) {
         return;
     }
 
-    const scrollDirection = Math.sign(direction);
-    if (scrollDirection !== lastScrollDirection) {
-        scrollDistanceSinceRipple = 0;
-        lastScrollDirection = scrollDirection;
-    }
+    const flow = time * 0.00045;
+    const data = waterPixels.data;
 
-    scrollDistanceSinceRipple += Math.abs(direction);
-    if (scrollDistanceSinceRipple < 14) {
-        return;
-    }
+    for (let y = 0; y < textureHeight; y += 1) {
+        const v = (y / textureHeight) * 12;
 
-    const now = performance.now();
-    if (now - lastRippleTime < 180) {
-        return;
-    }
+        for (let x = 0; x < textureWidth; x += 1) {
+            const u = (x / textureWidth) * 16;
+            const wave = Math.sin(u * 1.15 + Math.sin(v * 0.75 + flow) * 1.25)
+                + Math.sin(v * 1.1 - flow * 0.9 + Math.sin(u * 0.7 + flow * 0.6) * 1.1)
+                + Math.sin((u - v) * 0.65 + flow * 0.75);
+            const light = Math.pow(Math.max(0, (wave + 1.15) / 4.15), 2.4);
+            const pixel = (y * textureWidth + x) * 4;
 
-    lastRippleTime = now;
-    scrollDistanceSinceRipple = 0;
-    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = scrollableHeight > 0 ? currentScrollY / scrollableHeight : 0;
-    const ripple = document.createElement("span");
-    ripple.className = "scroll-ripple";
-    ripple.dataset.tone = rippleTone++ % 2 === 0 ? "mint" : "coffee";
-    ripple.style.left = `${window.innerWidth * (0.22 + progress * 0.56)}px`;
-    ripple.style.top = `${window.innerHeight * (direction > 0 ? 0.7 : 0.3)}px`;
-
-    for (let index = 0; index < 3; index += 1) {
-        const ring = document.createElement("i");
-        ring.className = "ripple-ring";
-        ripple.append(ring);
-
-        if (index === 2) {
-            ring.addEventListener("animationend", () => ripple.remove(), { once: true });
+            data[pixel] = 45 + light * 35;
+            data[pixel + 1] = 145 + light * 80;
+            data[pixel + 2] = 205 + light * 50;
+            data[pixel + 3] = light * 145;
         }
     }
 
-    while (rippleLayer.children.length >= 5) {
-        rippleLayer.firstElementChild.remove();
+    waterTextureContext.putImageData(waterPixels, 0, 0);
+    waterContext.clearRect(0, 0, waterWidth, waterHeight);
+    waterContext.globalCompositeOperation = "screen";
+    waterContext.drawImage(waterTexture, 0, 0, waterWidth, waterHeight);
+}
+
+function resizeWaterSurface() {
+    if (!waterCanvas || !waterContext || !waterTextureContext) {
+        return;
     }
 
-    rippleLayer.append(ripple);
+    waterWidth = window.innerWidth;
+    waterHeight = window.innerHeight;
+    waterScale = Math.min(window.devicePixelRatio || 1, 1.5);
+    waterCanvas.width = Math.round(waterWidth * waterScale);
+    waterCanvas.height = Math.round(waterHeight * waterScale);
+    waterContext.setTransform(waterScale, 0, 0, waterScale, 0, 0);
+    textureWidth = Math.max(1, Math.ceil(waterWidth / 5));
+    textureHeight = Math.max(1, Math.ceil(waterHeight / 5));
+    waterTexture.width = textureWidth;
+    waterTexture.height = textureHeight;
+    waterPixels = waterTextureContext.createImageData(textureWidth, textureHeight);
+    drawWaterSurface(reduceMotion ? 0 : performance.now());
+}
+
+function animateWaterSurface(time) {
+    if (document.hidden || reduceMotion) {
+        waterFrame = 0;
+        return;
+    }
+
+    if (time - lastWaterFrame >= 40) {
+        drawWaterSurface(time);
+        lastWaterFrame = time;
+    }
+
+    waterFrame = window.requestAnimationFrame(animateWaterSurface);
+}
+
+function startWaterSurface() {
+    if (!waterFrame && !document.hidden && !reduceMotion) {
+        waterFrame = window.requestAnimationFrame(animateWaterSurface);
+    }
 }
 
 function scheduleProgressUpdate() {
@@ -79,9 +104,21 @@ function scheduleProgressUpdate() {
 
 window.addEventListener("scroll", () => {
     scheduleProgressUpdate();
-    addScrollRipple();
 }, { passive: true });
-window.addEventListener("resize", scheduleProgressUpdate);
+window.addEventListener("resize", () => {
+    scheduleProgressUpdate();
+    resizeWaterSurface();
+});
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden && waterFrame) {
+        window.cancelAnimationFrame(waterFrame);
+        waterFrame = 0;
+    } else {
+        startWaterSurface();
+    }
+});
+resizeWaterSurface();
+startWaterSurface();
 updateScrollProgress();
 
 const revealItems = document.querySelectorAll("[data-reveal]");
