@@ -83,9 +83,9 @@
     }
     </script>
 
-    <link rel="preload" href="assets/site.css?v=water-background-1" as="style">
-    <link rel="stylesheet" href="assets/site.css?v=water-background-1">
-    <script src="assets/site.js?v=water-background-2" defer></script>
+    <link rel="preload" href="assets/site.css?v=promo-video-1" as="style">
+    <link rel="stylesheet" href="assets/site.css?v=promo-video-1">
+    <script src="assets/site.js?v=promo-video-1" defer></script>
 </head>
 
 <body>
@@ -126,6 +126,9 @@
                     <a class="button button-primary" href="https://apps.microsoft.com/detail/9P02HLDRFJKT">
                         Get it from Microsoft Store
                         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5" /></svg>
+                    </a>
+                    <a class="button button-quiet" href="#promo">
+                        Watch the promo
                     </a>
                     <a class="button button-quiet" href="https://github.com/karthikumm/OptimizerNex/releases">
                         Explore releases
@@ -184,6 +187,54 @@
             <a class="scroll-cue" href="#features" aria-label="Scroll to features">
                 <span>SCROLL TO EXPLORE</span><i aria-hidden="true"></i>
             </a>
+        </section>
+
+        <section class="promo-section section-pad" id="promo" aria-labelledby="promo-title">
+            <div class="container promo-layout">
+                <div class="promo-copy" data-reveal>
+                    <p class="eyebrow"><span class="eyebrow-dot"></span> The OptimizerNex preview</p>
+                    <h2 id="promo-title">See the app <span>in action.</span></h2>
+                    <p>
+                        Get a closer look at OptimizerNex and its Windows power-plan controls
+                        in this short product video.
+                    </p>
+                </div>
+                <div class="promo-media" data-reveal data-reveal-delay="120">
+                    <div class="promo-frame">
+                        <video
+                            class="promo-video"
+                            id="promo-video"
+                            controls
+                            loop
+                            playsinline
+                            muted
+                            preload="metadata"
+                            aria-label="OptimizerNex promotional video">
+                            <source src="assets/optimizer-nex-promo.mp4" type="video/mp4">
+                            Your browser does not support video playback.
+                        </video>
+                    </div>
+                    <div class="promo-controls">
+                        <button
+                            class="video-sound-toggle"
+                            id="promo-sound-toggle"
+                            type="button"
+                            aria-label="Turn on sound for the OptimizerNex video"
+                            aria-pressed="false"
+                            data-muted="true">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 10v4h3l5 4V6l-5 4H4z"></path>
+                                <path class="video-sound-wave" d="M16 9a5 5 0 0 1 0 6"></path>
+                                <path class="video-sound-off" d="m16 9 5 6m0-6-5 6"></path>
+                            </svg>
+                            <span class="video-sound-label">Sound off - tap to enable</span>
+                        </button>
+                        <p class="promo-playback-status" id="promo-playback-status" role="status" aria-live="polite">
+                            Video autoplay starts when this section is in view. If your browser blocks sound, tap the sound button to enable it.
+                        </p>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section class="feature-section section-pad" id="features">

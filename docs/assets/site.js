@@ -1,6 +1,10 @@
 const progressBar = document.getElementById("scroll-progress-bar");
 const waterCanvas = document.getElementById("water-background");
 const waterContext = waterCanvas?.getContext("2d", { alpha: true });
+const promoVideo = document.getElementById("promo-video");
+const promoSoundToggle = document.getElementById("promo-sound-toggle");
+const promoSoundLabel = promoSoundToggle?.querySelector(".video-sound-label");
+const promoPlaybackStatus = document.getElementById("promo-playback-status");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let progressFrame = 0;
 let waterWidth = 0;
@@ -8,6 +12,7 @@ let waterHeight = 0;
 let waterScale = 1;
 let waterFrame = 0;
 let lastWaterFrame = 0;
+let promoAutoplayPending = false;
 
 function updateScrollProgress() {
     if (!progressBar) {
@@ -123,6 +128,138 @@ document.addEventListener("visibilitychange", () => {
 resizeWaterSurface();
 startWaterSurface();
 updateScrollProgress();
+
+function updatePromoSoundToggle() {
+    if (!promoVideo || !promoSoundToggle || !promoSoundLabel) {
+        return;
+    }
+
+    const muted = promoVideo.muted;
+    promoSoundToggle.dataset.muted = String(muted);
+    promoSoundToggle.setAttribute("aria-pressed", String(!muted));
+    promoSoundToggle.setAttribute(
+        "aria-label",
+        muted ? "Turn on sound for the OptimizerNex video" : "Mute the OptimizerNex video"
+    );
+    promoSoundLabel.textContent = muted ? "Sound off - tap to enable" : "Sound on - tap to mute";
+}
+
+function showPromoPlaybackError(error) {
+    console.error("Could not start the OptimizerNex promotional video.", error);
+    if (promoPlaybackStatus) {
+        promoPlaybackStatus.textContent = "The video could not start automatically. Press Play in the video controls to try again.";
+    }
+}
+
+async function startPromoPlayback() {
+    if (!promoVideo || reduceMotion) {
+        if (promoVideo && promoPlaybackStatus) {
+            promoPlaybackStatus.textContent = "Autoplay is off because reduced motion is enabled. Press Play to watch.";
+        }
+        return;
+    }
+
+    if (document.hidden) {
+        promoAutoplayPending = true;
+        return;
+    }
+
+    promoAutoplayPending = false;
+    promoVideo.autoplay = true;
+    promoVideo.muted = false;
+
+    try {
+        await promoVideo.play();
+    } catch (error) {
+        if (error?.name === "AbortError") {
+            promoVideo.muted = true;
+            updatePromoSoundToggle();
+            if (document.hidden) {
+                promoAutoplayPending = true;
+            } else if (promoPlaybackStatus) {
+                promoPlaybackStatus.textContent = "Autoplay was interrupted. Press Play in the video controls to start it.";
+            }
+            return;
+        }
+
+        if (error?.name !== "NotAllowedError") {
+            promoVideo.muted = true;
+            updatePromoSoundToggle();
+            showPromoPlaybackError(error);
+            return;
+        }
+
+        promoVideo.muted = true;
+        updatePromoSoundToggle();
+
+        try {
+            await promoVideo.play();
+            if (promoPlaybackStatus) {
+                promoPlaybackStatus.textContent = "Video is playing muted. Tap the sound button to hear the audio.";
+            }
+        } catch (fallbackError) {
+            if (fallbackError?.name === "AbortError") {
+                if (document.hidden) {
+                    promoAutoplayPending = true;
+                } else if (promoPlaybackStatus) {
+                    promoPlaybackStatus.textContent = "Autoplay was interrupted. Press Play in the video controls to start it.";
+                }
+            } else {
+                showPromoPlaybackError(fallbackError);
+            }
+        }
+    }
+
+    updatePromoSoundToggle();
+}
+
+if (promoVideo) {
+    promoVideo.addEventListener("volumechange", updatePromoSoundToggle);
+    updatePromoSoundToggle();
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && promoAutoplayPending) {
+            startPromoPlayback();
+        }
+    });
+
+    if ("IntersectionObserver" in window) {
+        const promoObserver = new IntersectionObserver((entries, observer) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                observer.unobserve(promoVideo);
+                startPromoPlayback();
+            }
+        }, { threshold: 0.2 });
+        promoObserver.observe(promoVideo);
+    } else {
+        startPromoPlayback();
+    }
+}
+
+promoSoundToggle?.addEventListener("click", async () => {
+    if (!promoVideo) {
+        return;
+    }
+
+    promoVideo.muted = !promoVideo.muted;
+
+    if (promoVideo.paused) {
+        try {
+            await promoVideo.play();
+        } catch (error) {
+            promoVideo.muted = true;
+            updatePromoSoundToggle();
+            showPromoPlaybackError(error);
+            return;
+        }
+    }
+
+    updatePromoSoundToggle();
+    if (promoPlaybackStatus) {
+        promoPlaybackStatus.textContent = promoVideo.muted
+            ? "Video is muted."
+            : "Video sound is on.";
+    }
+});
 
 const revealItems = document.querySelectorAll("[data-reveal]");
 
