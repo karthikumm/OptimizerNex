@@ -1,8 +1,6 @@
 const progressBar = document.getElementById("scroll-progress-bar");
 const waterCanvas = document.getElementById("water-background");
 const waterContext = waterCanvas?.getContext("2d", { alpha: true });
-const waterTexture = document.createElement("canvas");
-const waterTextureContext = waterTexture.getContext("2d", { alpha: true });
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let progressFrame = 0;
 let waterWidth = 0;
@@ -10,9 +8,6 @@ let waterHeight = 0;
 let waterScale = 1;
 let waterFrame = 0;
 let lastWaterFrame = 0;
-let textureWidth = 0;
-let textureHeight = 0;
-let waterPixels;
 
 function updateScrollProgress() {
     if (!progressBar) {
@@ -26,39 +21,52 @@ function updateScrollProgress() {
 }
 
 function drawWaterSurface(time) {
-    if (!waterCanvas || !waterContext || !waterTextureContext || !waterPixels) {
+    if (!waterCanvas || !waterContext) {
         return;
     }
 
-    const flow = time * 0.00045;
-    const data = waterPixels.data;
+    const flow = time * 0.00038;
+    const context = waterContext;
+    waterContext.clearRect(0, 0, waterWidth, waterHeight);
+    context.globalCompositeOperation = "screen";
+    context.lineCap = "round";
 
-    for (let y = 0; y < textureHeight; y += 1) {
-        const v = (y / textureHeight) * 12;
+    const rowGap = 48;
+    const pointGap = 18;
 
-        for (let x = 0; x < textureWidth; x += 1) {
-            const u = (x / textureWidth) * 16;
-            const wave = Math.sin(u * 1.15 + Math.sin(v * 0.75 + flow) * 1.25)
-                + Math.sin(v * 1.1 - flow * 0.9 + Math.sin(u * 0.7 + flow * 0.6) * 1.1)
-                + Math.sin((u - v) * 0.65 + flow * 0.75);
-            const light = Math.pow(Math.max(0, (wave + 1.15) / 4.15), 2.4);
-            const pixel = (y * textureWidth + x) * 4;
+    for (let row = 0; row <= waterHeight / rowGap; row += 1) {
+        const baseY = row * rowGap;
+        const phase = row * 0.47;
+        context.beginPath();
 
-            data[pixel] = 45 + light * 35;
-            data[pixel + 1] = 145 + light * 80;
-            data[pixel + 2] = 205 + light * 50;
-            data[pixel + 3] = light * 145;
+        for (let x = -pointGap; x <= waterWidth + pointGap; x += pointGap) {
+            const progress = x / Math.max(waterWidth, 1);
+            const y = baseY
+                + Math.sin(progress * 8.5 + flow + phase) * 12
+                + Math.sin(progress * 18 - flow * 0.72 + phase * 0.65) * 4
+                + Math.sin(progress * 4.1 - flow * 0.48 + phase * 0.25) * 8;
+            if (x === -pointGap) {
+                context.moveTo(x, y);
+            } else {
+                context.lineTo(x, y);
+            }
         }
+
+        const shimmer = 0.09 + (Math.sin(row * 0.43 + flow * 0.7) + 1) * 0.06;
+        context.strokeStyle = row % 4 === 0
+            ? `rgba(133, 170, 255, ${shimmer * 0.7})`
+            : `rgba(92, 211, 226, ${shimmer})`;
+        context.lineWidth = row % 3 === 0 ? 1.3 : 0.75;
+        context.shadowColor = "rgba(83, 203, 224, 0.28)";
+        context.shadowBlur = row % 3 === 0 ? 6 : 0;
+        context.stroke();
     }
 
-    waterTextureContext.putImageData(waterPixels, 0, 0);
-    waterContext.clearRect(0, 0, waterWidth, waterHeight);
-    waterContext.globalCompositeOperation = "screen";
-    waterContext.drawImage(waterTexture, 0, 0, waterWidth, waterHeight);
+    context.shadowBlur = 0;
 }
 
 function resizeWaterSurface() {
-    if (!waterCanvas || !waterContext || !waterTextureContext) {
+    if (!waterCanvas || !waterContext) {
         return;
     }
 
@@ -68,11 +76,6 @@ function resizeWaterSurface() {
     waterCanvas.width = Math.round(waterWidth * waterScale);
     waterCanvas.height = Math.round(waterHeight * waterScale);
     waterContext.setTransform(waterScale, 0, 0, waterScale, 0, 0);
-    textureWidth = Math.max(1, Math.ceil(waterWidth / 5));
-    textureHeight = Math.max(1, Math.ceil(waterHeight / 5));
-    waterTexture.width = textureWidth;
-    waterTexture.height = textureHeight;
-    waterPixels = waterTextureContext.createImageData(textureWidth, textureHeight);
     drawWaterSurface(reduceMotion ? 0 : performance.now());
 }
 
