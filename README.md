@@ -39,6 +39,10 @@ Actual behavior depends on your hardware, workload, and Windows.
 
 <p align="center">
   <a href="https://github.com/karthikumm/OptimizerNex/releases/latest/download/OptimizerNex.Installer.exe"><img src="download-button.png" alt="Download OptimizerNex Installer"></a>
+  <br>
+  <a href="https://get.microsoft.com/installer/download/9p02hldrfjkt?referrer=appbadge" target="_self" >
+	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
+</a>
 </p>
 
 The standalone [`OptimizerNex.exe`](https://github.com/karthikumm/OptimizerNex/releases/latest/download/OptimizerNex.exe)
